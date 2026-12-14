@@ -1,0 +1,355 @@
+1. postman
+
+cmd promt
+
+1. docker pull anilkumarbh/abh-json:1.0
+2. docker images
+3. docker rm -f devops-api
+4. docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
+5. docker ps
+
+http://localhost:4000/posts
+
+1.POST: create a post
+POST http://localhost:4000/posts
+Body:
+{ "title": "DevOps Lab Exam", "body": "Testing POST via Docker", "userId": 1}
+
+Tests:
+pm.test("Status 201", () => pm.response.to.have.status(201));
+pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+
+2. GET: one post by id
+GET http://localhost:4000/posts/2
+Tests:
+pm.test("Status 200", () => pm.response.to.have.status(200)); 
+pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+3. PUT: update the post
+PUT http://localhost:4000/posts/2
+Body:
+{ "title": "Updated Local Post", "body": "Updated via PUT", "userId": 1}
+
+Tests:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+pm.test("Check Update", () => pm.expect(pm.response.json().title).to.eql("Updated Local Post"));
+
+
+4. DELETE: remove the post
+DELETE http://localhost:4000/posts/2
+Tests:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+
+2.terraform
+
+--> Check for terraform version in cmd prompt
+--> If version not found download terraform for windows, extract the file and keep terraform.exe in C drive in a new folder called terraform, set the environmental variable in PATH .
+--> now terraform version should be available .
+--> create a folder on the desktop and traverse to code . and create main.tf
+
+main.tf 
+
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 4.2.0"
+    }
+  }
+}
+
+provider "docker" {
+  host = "npipe:////.//pipe//docker_engine"
+}
+
+# Step 1: Download the Nginx image
+resource "docker_image" "nginx" {
+  name         = "nginx:latest"
+  keep_locally = true
+}
+
+# Step 2: Create an Nginx container
+resource "docker_container" "webserver" {
+  name  = "terraform-nginx"
+  image = docker_image.nginx.image_id
+
+  ports {
+    internal = 80
+    external = 8090//vary the port number and check if this is not running
+  }
+}
+
+
+//docker desktop should be running
+//Commands to be run in the terminal
+1. terraform init
+2. terraform fmt
+3. terraform validate
+4. terraform plan
+5. terraform apply
+//run localhost in docker
+6. terraform plan
+7. terraform apply
+8. terraform state list
+9. terraform show
+10. terraform destroy 
+
+3. kubernets
+
+vs code
+files
+1.Dockerfile
+2.index.html
+3.deployment.yml
+4.service.yml
+
+1.Dockerfile
+
+FROM httpd:latest
+COPY index.html /usr/local/apache2/htdocs/
+
+2.index.html
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Practical</title>
+</head>
+<body>
+    <h1>Welcome to DevOps Lab!</h1>
+    <h2>Docker and Kubernetes Practical</h2>
+    <p>My Apache web application is running successfully.</p>
+</body>
+</html>
+
+3.deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: d1
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: d1
+
+  template:
+    metadata:
+      labels:
+        app: d1
+
+    spec:
+      containers:
+        - name: d1
+          image: d1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+
+4.service.yml
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: d1
+
+spec:
+  type: NodePort
+
+  selector:
+    app: d1
+
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+
+Dockerdesktop should be running
+
+terminal
+
+1. docker build -t d1 .
+2. docker run -d --name c6  -p 9092:80 d1
+3. kubectl apply -f deployment.yml
+4. kubectl get deployments
+5. kubectl get pods
+6. kubectl apply -f service.yml
+7. kubectl scale deployment d1 --replicas=5
+8. kubectl get pods
+9. kubectl scale deployment d1 --replicas=2
+10. kubectl get pods
+11. kubectl delete pod <imagename_OF_newly_created_pods>
+12. kubectl get pods
+13. kubectl get endpoints d1
+14. kubectl describe service d1
+
+
+
+4.webhooks
+
+Jenkinsfile
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Source Code') {
+            steps {
+                echo 'Pulling code from Git repository...'
+                checkout scm
+            }
+        }
+
+        stage('Build & Execute Script') {
+            steps {
+                echo 'Running first.py...'
+                bat 'python first.py'
+            }
+        }
+
+        stage('Code Stability Check') {
+            steps {
+                echo 'Verifying pipeline execution...'
+                bat 'echo "Python script executed successfully!"'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: CI Pipeline completed successfully!'
+        }
+        failure {
+            echo 'FAILURE: Pipeline failed. Check build logs.'
+        }
+    }
+}
+
+
+main.py
+print("name")
+
+
+5.selinium 
+package lab.xyz1;
+
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+
+public class IonCudos {
+    public static void main(String[] args) throws Exception {
+        String username = "anilkumar.bh@vvce.ac.in", password = "", expectedTitle = "IONERP";
+        WebDriver driver = new ChromeDriver();
+
+        try {
+            driver.manage().window().maximize();
+            driver.get("https://vvce.ion-education.in/login");
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
+            driver.findElement(By.id("password")).sendKeys(password);
+            driver.findElement(By.xpath("//button[@type='submit' and normalize-space()='Sign In']")).click();
+
+            Thread.sleep(3000);
+            String actualTitle = driver.getTitle();
+            boolean isPass = expectedTitle.equals(actualTitle);
+
+            System.out.println("RESULT: " + (isPass ? "PASS" : "FAIL") + " (Actual Title: " + actualTitle + ")");
+            if (!isPass) throw new AssertionError("Expected: " + expectedTitle + ", Actual: " + actualTitle);
+        } finally {
+            driver.quit();
+        }}}
+
+
+6.automated pipline
+1.Jenkinsfile
+
+pipeline {
+    agent any
+
+    environment {
+        REGISTRY = "localhost:5000"
+        IMAGE_NAME = "abh-app"
+    }
+
+    stages {
+        stage('1. Checkout Code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('2. Application Build & Test') {
+            steps {
+                bat 'C:\\Users\\VVCE\\AppData\\Local\\Programs\\Python\\Python311\\python.exe app.py'
+            }
+        }
+
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
+            }
+        }
+
+        stage('4. Push Image to Registry') {
+            steps {
+                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+               
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+        }
+    }
+}
+
+2.Dockerfile
+
+FROM python:3.11-slim
+WORKDIR /app
+COPY app.py .
+CMD ["python", "app.py"]
+
+
+3.first.py
+
+print("anilkumar b h")
+
+4.commands in cmd prmt
+Pulling and Docker Registry
+------------------------------------------------------------
+docker run -d -p 5000:5000 --restart=always --name local-registry registry:2
+
+Check the iamge is pushed in to the Registry
+--------------------------------------------------------
+http://localhost:5000/v2/student-demo-app/tags/list
+
+python command not found fx
+--------------------------------
+'C:\\Users\\VVCE\\AppData\\Local\\Programs\\Python\\Python311\\python.exe test.py'
+
+Delete the image and pull from the Registry
+------------------------------------------------------------------
+docker pull localhost:5000/anil-demo-app:1
+
+
+
+
+
+    }
+}
